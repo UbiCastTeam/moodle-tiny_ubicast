@@ -4,7 +4,7 @@ DOCKER_PLUGIN_DIR = /opt/moodle/public/lib/editor/tiny/plugins/ubicast
 
 zip:
 	# Build zip file for moodle.org with last commit.
-	git archive HEAD --prefix="ubicast/" --format=zip -o "tiny_ubicast.zip"
+	git archive HEAD . ":!CLAUDE.md" ":!.claude" --prefix="ubicast/" --format=zip -o "tiny_ubicast.zip"
 
 build:
 	docker build -t ${DOCKER_IMAGE_NAME} .
