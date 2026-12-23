@@ -36,11 +36,23 @@ async function insertMedia(editor) {
     const useFilter = getUseFilter(editor) === '1';
     const ubicastURL = getUbicastURL(editor);
 
+    // The help of the resource ID field is shared with the other UbiCast plugins.
+    const [mediaIdLabel, mediaIdHelp] = await Promise.all([
+        getString('mediaid', component),
+        getString('form_resource_help', 'mod_ubicast'),
+    ]);
+    const mediaIdHelpAlt = await getString('helpprefix2', 'core', mediaIdLabel);
+
     const modal = await UbicastModal.create({
         templateContext: {
             elementid: editor.id,
             mediawidth: '100%',
             mediaheight: '300px',
+            mediaidhelpicon: {
+                text: mediaIdHelp,
+                alt: mediaIdHelpAlt,
+                ltr: document.documentElement.dir !== 'rtl',
+            },
         }
     });
 
@@ -50,7 +62,19 @@ async function insertMedia(editor) {
     form.addEventListener('submit', (event) => {
         event.preventDefault();
 
-        const mediaId = form.querySelector('input[name=mediaid]').value;
+        // The form can be submitted with the "Enter" key, before the "change" event cleaning
+        // the input, so the value is cleaned again here.
+        const mediaIdInput = form.querySelector('input[name=mediaid]');
+        const mediaId = window.MediaSelector.extractResourceId(mediaIdInput.value);
+        // Reject values which are not a resource ID (e.g. a Nudgis page URL based on a slug),
+        // also because the value is inserted in HTML. An empty value just closes the dialog.
+        if (mediaId && !window.MediaSelector.isValidResourceId(mediaId)) {
+            mediaIdInput.classList.add('is-invalid');
+            mediaIdInput.setAttribute('aria-invalid', 'true');
+            mediaIdInput.setAttribute('aria-describedby', mediaIdInput.id + '_error');
+            mediaIdInput.focus();
+            return;
+        }
         const mediaWidth = form.querySelector('input[name=mediawidth]').value;
         const mediaHeight = form.querySelector('input[name=mediaheight]').value;
         const mediaThumb = form.querySelector('input[name=mediaimg]').value || '/static/mediaserver/images/video.svg';
@@ -83,7 +107,9 @@ async function insertMedia(editor) {
     });
     root.querySelector('.tiny_ubicast_insert').addEventListener('click', (event) => {
         event.preventDefault();
-        form.dispatchEvent(new Event('submit'));
+        // Do not use dispatchEvent(new Event('submit')): this event is not cancelable and
+        // Firefox then also submits the form natively (to the current page URL).
+        form.requestSubmit();
     });
 
     setTimeout(function() {

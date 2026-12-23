@@ -26,6 +26,8 @@
     * none
 
     Context variables required for this template:
+    * elementid - The editor id, used as prefix for the element ids.
+    * mediaidhelpicon - Optional help icon for the resource ID field (context of core/help_icon).
 
     Example context (json):
     {
@@ -34,7 +36,12 @@
         "mediatitle": "My video",
         "mediaid": "v1268c0e52b4fykoyjyr",
         "mediawidth": "100%",
-        "mediaheight": "300px"
+        "mediaheight": "300px",
+        "mediaidhelpicon": {
+            "text": "Select a resource from Nudgis.",
+            "alt": "Help with Resource identifier",
+            "ltr": true
+        }
     }
 }}
 {{< core/modal }}
@@ -57,10 +64,18 @@
                         id="{{elementid}}_tiny_ubicast_mediatitle" name="mediatitle" type="hidden" value="{{mediatitle}}"/>
                 </div>
                 <div class="mb-1">
-                    <label for="{{elementid}}_tiny_ubicast_mediaid">{{#str}} mediaid, tiny_ubicast {{/str}}</label>
+                    <div class="d-flex align-items-center">
+                        <label class="mb-0" for="{{elementid}}_tiny_ubicast_mediaid">{{#str}} mediaid, tiny_ubicast {{/str}}</label>
+                        {{#mediaidhelpicon}}
+                            <span class="ms-1">{{> core/help_icon }}</span>
+                        {{/mediaidhelpicon}}
+                    </div>
+                    {{! A pasted URL is replaced by the resource ID it contains by the mod_ubicast media selector script. }}
                     <input class="form-control w-100 tiny_ubicast_mediaid" id="{{elementid}}_tiny_ubicast_mediaid"
-                           name="mediaid" type="text" value="{{mediaid}}" spellcheck="false"
-                           onchange="javascript: this.value = ((new RegExp('(?:^|/)([cvlp][a-z0-9]{19})($:^|/)').exec(this.value)) || [null, this.value])[1]"/>
+                           name="mediaid" type="text" value="{{mediaid}}" spellcheck="false"/>
+                    <div class="invalid-feedback" id="{{elementid}}_tiny_ubicast_mediaid_error">
+                        {{#str}} form_resource_invalid, mod_ubicast {{/str}}
+                    </div>
                 </div>
                 <div class="mb-1">
                     <label>{{#str}} mediasize, tiny_ubicast {{/str}}</label>
