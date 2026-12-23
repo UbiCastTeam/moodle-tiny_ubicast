@@ -27,11 +27,20 @@
 
     Context variables required for this template:
     * elementid - The editor id, used as prefix for the element ids.
+    * editing - Whether an already inserted media is edited (instead of inserting a new one).
+    * mediaimg - Optional thumbnail path (on the Nudgis site) pre-filled in the hidden input. It is
+      then set by the media selector when a resource is picked.
+    * mediatitle - Optional resource title pre-filled in the hidden input. It is then set by the
+      media selector when a resource is picked.
+    * mediaid - Optional resource ID pre-filled in the form.
+    * mediawidth - Width pre-filled in the form.
+    * mediaheight - Height pre-filled in the form.
     * mediaidhelpicon - Optional help icon for the resource ID field (context of core/help_icon).
 
     Example context (json):
     {
         "elementid": "exampleId",
+        "editing": false,
         "mediaimg": "https://moodle.org/image.jpg",
         "mediatitle": "My video",
         "mediaid": "v1268c0e52b4fykoyjyr",
@@ -47,7 +56,8 @@
 {{< core/modal }}
 
     {{$title}}
-        {{#str}} tooltip, tiny_ubicast {{/str}}
+        {{#editing}}{{#str}} edittooltip, tiny_ubicast {{/str}}{{/editing}}
+        {{^editing}}{{#str}} tooltip, tiny_ubicast {{/str}}{{/editing}}
     {{/title}}
 
     {{$body}}
@@ -102,7 +112,8 @@
             {{#str}} dialogclose, tiny_ubicast {{/str}}
         </button>
         <button type="button" class="btn btn-primary tiny_ubicast_insert" data-action="insert">
-            {{#str}} dialogconfirm, tiny_ubicast {{/str}}
+            {{#editing}}{{#str}} dialogupdate, tiny_ubicast {{/str}}{{/editing}}
+            {{^editing}}{{#str}} dialogconfirm, tiny_ubicast {{/str}}{{/editing}}
         </button>
     {{/footer}}
 
