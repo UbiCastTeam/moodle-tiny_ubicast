@@ -23,8 +23,30 @@
 import {getButtonImage} from 'editor_tiny/utils';
 import {get_string as getString} from 'core/str';
 import {icon, component} from 'tiny_ubicast/common';
-import {getUbicastURL, getUseFilter, getCourseId} from 'tiny_ubicast/options';
+import {getUbicastURL, getUseFilter, getCourseId, getDefaultWidth, getDefaultHeight} from 'tiny_ubicast/options';
 import UbicastModal from 'tiny_ubicast/modal';
+
+// Valid value for a size field: a number followed by a CSS unit.
+// It must stay consistent with \tiny_ubicast\plugininfo::SIZE_REGEX (used for the default size settings).
+const SIZE_REGEX = /^\d+(\.\d+)?(px|%|em|rem|vw|vh)$/;
+
+/**
+ * Set or clear the invalid state of a form input.
+ * @param {HTMLInputElement} input The input.
+ * @param {Boolean} invalid Whether the input value is invalid.
+ * @param {String} errorId The id of the element containing the error message.
+ * @returns {void}
+ */
+function setInputInvalid(input, invalid, errorId) {
+    input.classList.toggle('is-invalid', invalid);
+    if (invalid) {
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', errorId);
+    } else {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+    }
+}
 
 /**
  * Add a correction on the current selection.
@@ -46,8 +68,8 @@ async function insertMedia(editor) {
     const modal = await UbicastModal.create({
         templateContext: {
             elementid: editor.id,
-            mediawidth: '100%',
-            mediaheight: '300px',
+            mediawidth: getDefaultWidth(editor),
+            mediaheight: getDefaultHeight(editor),
             mediaidhelpicon: {
                 text: mediaIdHelp,
                 alt: mediaIdHelpAlt,
@@ -68,15 +90,29 @@ async function insertMedia(editor) {
         const mediaId = window.MediaSelector.extractResourceId(mediaIdInput.value);
         // Reject values which are not a resource ID (e.g. a Nudgis page URL based on a slug),
         // also because the value is inserted in HTML. An empty value just closes the dialog.
-        if (mediaId && !window.MediaSelector.isValidResourceId(mediaId)) {
-            mediaIdInput.classList.add('is-invalid');
-            mediaIdInput.setAttribute('aria-invalid', 'true');
-            mediaIdInput.setAttribute('aria-describedby', mediaIdInput.id + '_error');
-            mediaIdInput.focus();
+        const invalidInputs = [];
+        const mediaIdInvalid = Boolean(mediaId) && !window.MediaSelector.isValidResourceId(mediaId);
+        setInputInvalid(mediaIdInput, mediaIdInvalid, mediaIdInput.id + '_error');
+        if (mediaIdInvalid) {
+            invalidInputs.push(mediaIdInput);
+        }
+        // The sizes are inserted in a "style" attribute, so only CSS lengths are accepted.
+        const mediaSizeErrorId = editor.id + '_tiny_ubicast_mediasize_error';
+        const [mediaWidth, mediaHeight] = ['mediawidth', 'mediaheight'].map((name) => {
+            const input = form.querySelector('input[name=' + name + ']');
+            const value = input.value.trim();
+            input.value = value;
+            const invalid = Boolean(mediaId) && !SIZE_REGEX.test(value);
+            setInputInvalid(input, invalid, mediaSizeErrorId);
+            if (invalid) {
+                invalidInputs.push(input);
+            }
+            return value;
+        });
+        if (invalidInputs.length) {
+            invalidInputs[0].focus();
             return;
         }
-        const mediaWidth = form.querySelector('input[name=mediawidth]').value;
-        const mediaHeight = form.querySelector('input[name=mediaheight]').value;
         const mediaThumb = form.querySelector('input[name=mediaimg]').value || '/static/mediaserver/images/video.svg';
         const mediaTitle = form.querySelector('input[name=mediatitle]').value || 'Nudgis content';
 

@@ -44,4 +44,21 @@ if ($ADMIN->fulltree) {
         false
     );
     $settings->add($setting);
+
+    $settings->add(new admin_setting_configtext(
+        'tiny_ubicast/default_width',
+        get_string('defaultwidth', 'tiny_ubicast'),
+        get_string('defaultwidth_desc', 'tiny_ubicast'),
+        \tiny_ubicast\plugininfo::DEFAULT_WIDTH,
+        \tiny_ubicast\plugininfo::SIZE_REGEX,
+        10
+    ));
+    $settings->add(new admin_setting_configtext(
+        'tiny_ubicast/default_height',
+        get_string('defaultheight', 'tiny_ubicast'),
+        get_string('defaultheight_desc', 'tiny_ubicast'),
+        \tiny_ubicast\plugininfo::DEFAULT_HEIGHT,
+        \tiny_ubicast\plugininfo::SIZE_REGEX,
+        10
+    ));
 }

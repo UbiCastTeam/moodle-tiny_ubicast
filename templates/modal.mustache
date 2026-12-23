@@ -87,6 +87,9 @@
                         <label for="{{elementid}}_tiny_ubicast_mediaheight" class="accesshide">{{#str}} mediaheight, tiny_ubicast {{/str}}</label>
                         <input id="{{elementid}}_tiny_ubicast_mediaheight" class="form-control w-auto ms-1 tiny_ubicast_mediaheight input-mini"
                                name="mediaheight" type="text" maxlength="10" size="10" spellcheck="false" value="{{mediaheight}}"/>
+                        <div class="invalid-feedback w-100" id="{{elementid}}_tiny_ubicast_mediasize_error">
+                            {{#str}} mediasize_invalid, tiny_ubicast {{/str}}
+                        </div>
                     </div>
                 </div>
                 <button class="tiny_ubicast_submit" type="submit" style="display: none;">{{#str}} dialogconfirm, tiny_ubicast {{/str}}</button>

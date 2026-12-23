@@ -27,6 +27,8 @@ import {pluginName} from './common';
 const useFilter = getPluginOptionName(pluginName, 'use_filter');
 const ubicastURL = getPluginOptionName(pluginName, 'ubicast_url');
 const courseId = getPluginOptionName(pluginName, 'course_id');
+const defaultWidth = getPluginOptionName(pluginName, 'default_width');
+const defaultHeight = getPluginOptionName(pluginName, 'default_height');
 
 /**
  * Options registration function.
@@ -46,6 +48,12 @@ export const register = (editor) => {
     editor.options.register(courseId, {
         processor: 'number'
     });
+    editor.options.register(defaultWidth, {
+        processor: 'string'
+    });
+    editor.options.register(defaultHeight, {
+        processor: 'string'
+    });
 };
 
 export const getUseFilter = (editor) => editor.options.get(useFilter);
@@ -53,3 +61,7 @@ export const getUseFilter = (editor) => editor.options.get(useFilter);
 export const getUbicastURL = (editor) => editor.options.get(ubicastURL);
 
 export const getCourseId = (editor) => editor.options.get(courseId);
+
+export const getDefaultWidth = (editor) => editor.options.get(defaultWidth);
+
+export const getDefaultHeight = (editor) => editor.options.get(defaultHeight);

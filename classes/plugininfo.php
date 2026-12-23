@@ -29,6 +29,15 @@ use editor_tiny\plugin_with_configuration;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class plugininfo extends plugin implements plugin_with_configuration {
+    /** @var string Default width of the inserted contents, used if not configured. */
+    const DEFAULT_WIDTH = '100%';
+
+    /** @var string Default height of the inserted contents, used if not configured. */
+    const DEFAULT_HEIGHT = '300px';
+
+    /** @var string Regex used to validate a size setting (a number followed by a CSS unit). */
+    const SIZE_REGEX = '/^\d+(\.\d+)?(px|%|em|rem|vw|vh)$/';
+
     /**
      * Determine if the plugin should be enabled by checking the context.
      *
@@ -66,6 +75,8 @@ class plugininfo extends plugin implements plugin_with_configuration {
             // Your values go here.
             // These will be mapped to a namespaced EditorOption in Tiny.
             'use_filter' => get_config('tiny_ubicast', 'use_filter'),
+            'default_width' => get_config('tiny_ubicast', 'default_width') ?: self::DEFAULT_WIDTH,
+            'default_height' => get_config('tiny_ubicast', 'default_height') ?: self::DEFAULT_HEIGHT,
             'ubicast_url' => trim(get_config('ubicast', 'ubicast_url'), '/'),
             'course_id' => (int) $context->get_course_context()->instanceid,
         ];
